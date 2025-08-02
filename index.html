@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Gleyse Hero - The Date Mission</title>
+    <link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Creepster&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle, #333, #111, #000);
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Efeitos de Raio (Original) */
+        .lightning {
+            position: absolute;
+            width: 2px;
+            height: 100vh;
+            background: linear-gradient(to bottom, transparent, #ffff00, transparent);
+            animation: lightning 4s infinite;
+            opacity: 0.3;
+        }
+
+        .lightning:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .lightning:nth-child(2) { left: 30%; animation-delay: 1s; }
+        .lightning:nth-child(3) { left: 70%; animation-delay: 2s; }
+        .lightning:nth-child(4) { left: 90%; animation-delay: 3s; }
+
+        @keyframes lightning {
+            0%, 90%, 100% { opacity: 0; }
+            5%, 10% { opacity: 0.8; }
+        }
+
+        /* Pães Flutuantes (Original) */
+        .bread {
+            position: absolute;
+            font-size: 2rem;
+            animation: float 6s infinite ease-in-out;
+            opacity: 0.6;
+            z-index: -1;
+        }
+
+        .bread:nth-child(5) { top: 10%; left: 5%; animation-delay: 0s; }
+        .bread:nth-child(6) { top: 20%; right: 10%; animation-delay: 1s; }
+        .bread:nth-child(7) { top: 60%; left: 15%; animation-delay: 2s; }
+        .bread:nth-child(8) { top: 80%; right: 5%; animation-delay: 3s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        /* Gerenciamento de Telas */
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100vh;
+            position: absolute;
+            top: 0;
+            left: 0;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Menu Principal */
+        .main-menu {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .title {
+            font-family: 'Metal Mania', cursive;
+            font-size: clamp(3rem, 12vw, 6rem);
+            color: #ff0040;
+            text-shadow: 0 0 10px #fff, 0 0 20px #ff0040, 0 0 40px #ff0040;
+            animation: pulse 1.5s infinite;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-family: 'Metal Mania', cursive;
+            font-size: clamp(1.5rem, 6vw, 2.5rem);
+            color: #ffaa00;
+            text-shadow: 0 0 10px #ffaa00, 0 0 20px #ffaa00;
+            margin-bottom: 2rem;
+            animation: pulse 1.5s infinite;
+            animation-delay: 0.5s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .menu-button {
+            display: block;
+            width: 80%;
+            max-width: 350px;
+            margin: 15px auto;
+            padding: 18px;
+            background: linear-gradient(45deg, #444, #222);
+            border: 2px solid #ffaa00;
+            border-radius: 10px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            font-family: 'Metal Mania', cursive;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 15px rgba(255, 170, 0, 0.4);
+        }
+
+        .menu-button:hover, .menu-button:active {
+            transform: translateY(-3px) scale(1.02);
+            background: linear-gradient(45deg, #ffaa00, #ff8c00);
+            color: #000;
+            box-shadow: 0 0 25px rgba(255, 170, 0, 0.8);
+        }
+
+        /* Telas de Personagens, Conquistas, Instruções */
+        .characters-screen, .achievements-screen, .instructions-screen {
+            padding: 20px;
+            overflow-y: auto;
+            justify-content: flex-start;
+        }
+        
+        .characters-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .character-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .character-card.selected { border-color: #ff0040; background: rgba(255, 0, 64, 0.2); }
+        .character-card.locked { opacity: 0.5; cursor: not-allowed; }
+        
+        .character-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 3px solid #ffaa00;
+            object-fit: cover;
+            margin-bottom: 10px;
+            background-color: #333;
+        }
+
+        .achievement {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #ff0040;
+            width: 100%;
+            max-width: 600px;
+        }
+        .achievement.unlocked { background: rgba(255, 170, 0, 0.2); border-left-color: #ffaa00; }
+        .achievement-icon { font-size: 2rem; margin-right: 15px; }
+
+        .instruction-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* Tela do Jogo */
+        .game-screen { justify-content: flex-start; }
+
+        .game-header {
+            height: 80px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-bottom: 2px solid #ffaa00;
+        }
+        
+        #pauseButton { background: none; border: none; color: white; font-size: 2rem; cursor: pointer; }
+        .score-info { font-size: 1.2rem; font-weight: 600; }
+        .combo { color: #ffaa00; }
+        .progress-bar { width: 100px; height: 10px; background: rgba(255, 255, 255, 0.2); border-radius: 5px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #ff0040, #ffaa00); width: 0%; transition: width 0.3s; }
+
+        .game-area { flex: 1; width: 100%; position: relative; overflow: hidden; }
+        .tracks { display: flex; height: 100%; position: relative; }
+        .track { flex: 1; position: relative; border-right: 1px solid rgba(255, 255, 255, 0.2); }
+        .track:last-child { border-right: none; }
+
+        .hit-zone {
+            position: absolute;
+            bottom: 100px;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(45deg, rgba(255, 170, 0, 0.3), rgba(255, 170, 0, 0.1));
+            border-top: 2px solid #ffaa00;
+            border-bottom: 2px solid #ffaa00;
+            animation: hitZonePulse 1.5s infinite;
+        }
+        @keyframes hitZonePulse {
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 170, 0, 0.4); }
+            50% { box-shadow: 0 0 30px rgba(255, 170, 0, 0.8); }
+        }
+        
+        .note {
+            position: absolute;
+            width: 80%;
+            height: 40px;
+            left: 10%;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.5rem;
+            color: #000;
+            box-shadow: 0 0 15px #fff;
+            animation: fall 3.5s linear;
+            border: 2px solid #000;
+        }
+
+        @keyframes fall { from { top: -60px; } to { top: calc(100vh - 40px); } }
+        .note.track-0 { background: #ff4141; }
+        .note.track-1 { background: #ffb441; }
+        .note.track-2 { background: #41ff85; }
+        .note.track-3 { background: #4185ff; }
+        .note.track-4 { background: #ff41d8; }
+
+        .controls { height: 90px; width: 100%; display: flex; background: #111; border-top: 2px solid #ffaa00; }
+        .control-button { flex: 1; border: none; font-size: 1.8rem; font-weight: bold; cursor: pointer; transition: all 0.1s; background: transparent; border-right: 1px solid #444; }
+        .control-button:last-child { border-right: none; }
+        .control-button.pressed { transform: scale(0.95); box-shadow: inset 0 0 20px rgba(255, 255, 255, 0.5); }
+        .control-button.btn-a { color: #ff4141; }
+        .control-button.btn-s { color: #ffb441; }
+        .control-button.btn-d { color: #41ff85; }
+        .control-button.btn-f { color: #4185ff; }
+        .control-button.btn-g { color: #ff41d8; }
+
+        .character {
+            position: absolute;
+            bottom: 120px;
+            width: 120px;
+            height: 120px;
+            animation: characterIdle 3s infinite ease-in-out;
+        }
+        .character img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .character.left { left: 20px; }
+        .character.right { right: 20px; }
+        
+        @keyframes characterIdle { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
+
+        .speech-bubble { position: absolute; background: white; color: black; padding: 10px 15px; border-radius: 20px; font-size: 0.9rem; font-weight: 600; opacity: 0; transform: scale(0); transition: all 0.3s; z-index: 100; }
+        .speech-bubble.show { opacity: 1; transform: scale(1); }
+        .speech-bubble::after { content: ''; position: absolute; bottom: -10px; left: 20px; width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent; border-top: 10px solid white; }
+
+        .hit-effect { position: absolute; font-size: 1.5rem; font-weight: bold; color: #ffff00; text-shadow: 0 0 10px #ffff00; animation: hitEffect 1s ease-out forwards; z-index: 50; }
+        @keyframes hitEffect { 0% { opacity: 1; transform: scale(1) translateY(0); } 100% { opacity: 0; transform: scale(1.5) translateY(-50px); } }
+
+        .victory-card, .gameover-card, .pause-card {
+            background: linear-gradient(45deg, rgba(50, 50, 50, 0.9), rgba(20, 20, 20, 0.9));
+            border: 2px solid #ffaa00;
+            border-radius: 20px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 0 30px rgba(255, 170, 0, 0.5);
+            text-align: center;
+        }
+        .victory-title { font-family: 'Metal Mania', cursive; font-size: 2.5rem; color: #ffaa00; margin-bottom: 20px; text-shadow: 0 0 15px #ffaa00; }
+        .love-letter { text-align: left; line-height: 1.6; margin: 20px 0; font-size: 1rem; }
+        .gameover-title { font-family: 'Creepster', cursive; font-size: 3rem; color: #ff0040; margin-bottom: 20px; text-shadow: 0 0 20px #ff0040; }
+        
+        .back-button { position: absolute; top: 20px; left: 20px; background: rgba(255, 255, 255, 0.2); border: none; color: white; padding: 10px 15px; border-radius: 20px; cursor: pointer; font-size: 1rem; transition: all 0.3s; z-index: 10; }
+        .back-button:hover { background: rgba(255, 255, 255, 0.3); }
+
+        .section-title { font-family: 'Metal Mania', cursive; color: #ffaa00; font-size: clamp(2rem, 8vw, 3.5rem); text-align: center; margin-bottom: 30px; text-shadow: 0 0 15px #ffaa00; }
+
+        .pause-modal { z-index: 200; }
+
+        @media (orientation: landscape) and (max-height: 500px) {
+            .character { display: none; }
+            .game-header { height: 60px; }
+            .controls { height: 70px; }
+            .hit-zone { bottom: 80px; }
+        }
+        @media (max-width: 360px) {
+            .title { font-size: 2rem; }
+            .character { font-size: 3rem; }
+            .control-button { font-size: 1.2rem; }
+            .character-img { width: 80px; height: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Efeitos de Fundo (Originais) -->
+    <div class="lightning"></div><div class="lightning"></div><div class="lightning"></div><div class="lightning"></div>
+    <div class="bread">🍞</div><div class="bread">🥖</div><div class="bread">🥐</div><div class="bread">🥯</div>
+
+    <!-- Tela do Menu Principal -->
+    <div class="screen main-menu active" id="mainMenu">
+        <h1 class="title">GLEYSE HERO</h1>
+        <p class="subtitle">The Date Mission</p>
+        <button class="menu-button" onclick="showScreen('songSelectionScreen')">🎸 INICIAR JOGO</button>
+        <button class="menu-button" onclick="showScreen('charactersScreen')">👥 PERSONAGENS</button>
+        <button class="menu-button" onclick="showScreen('achievementsScreen')">🏆 CONQUISTAS</button>
+        <button class="menu-button" onclick="showScreen('instructionsScreen')">📖 INSTRUÇÕES</button>
+    </div>
+    
+    <!-- Tela de Seleção de Música -->
+    <div class="screen" id="songSelectionScreen">
+        <button class="back-button" onclick="showScreen('mainMenu')">← Voltar</button>
+        <div style="width: 100%; text-align: center; padding: 20px;">
+            <h2 class="section-title">ESCOLHA A MÚSICA</h2>
+            <button class="menu-button" onclick="startGame('aggretsuko')">AGGRETSUKO</button>
+            <button class="menu-button" onclick="startGame('kiss')">I Was Made for Lovin’ You</button>
+            <button class="menu-button" onclick="startGame('lonelyDay')">Lonely Day</button>
+        </div>
+    </div>
+
+    <!-- Tela de Personagens (Atualizada com Imagens) -->
+    <div class="screen characters-screen" id="charactersScreen">
+        <button class="back-button" onclick="showScreen('mainMenu')">← Voltar</button>
+        <h2 style="text-align: center; margin-top: 60px; font-family: 'Metal Mania', cursive; color: #ff0040;">ESCOLHA SEU PERSONAGEM</h2>
+        <div class="characters-grid">
+            <div class="character-card selected" data-character="retsuko">
+                <img src="https://i.postimg.cc/8zk6MsWC/Subcabe-alho-2025-08-02-T153358-708.png" alt="Retsuko" class="character-img">
+                <h3>Retsuko</h3>
+                <small>✅ Desbloqueado</small>
+            </div>
+            <div class="character-card locked" data-character="gleyse">
+                <img src="https://i.postimg.cc/GmMsQrJx/Subcabe-alho-99.png" alt="Gleyse Hero" class="character-img">
+                <h3>Gleyse Hero</h3>
+                <small>🔒 Complete "Primeira Nota"</small>
+            </div>
+            <div class="character-card locked" data-character="naninha">
+                <img src="https://i.postimg.cc/jjLn39M0/Subcabe-alho-100.png" alt="Naninha" class="character-img">
+                <h3>Naninha</h3>
+                <small>🔒 Complete "Combo Master"</small>
+            </div>
+            <div class="character-card locked" data-character="kiss">
+                <img src="https://i.postimg.cc/bN9nZ1ZM/Subcabe-alho-2025-08-02-T153402-743.png" alt="Cara do Kiss" class="character-img">
+                <h3>Cara do Kiss</h3>
+                <small>🔒 Complete "Missão Especial"</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela de Conquistas (Original) -->
+    <div class="screen achievements-screen" id="achievementsScreen">
+        <button class="back-button" onclick="showScreen('mainMenu')">← Voltar</button>
+        <h2 style="text-align: center; margin-top: 60px; font-family: 'Metal Mania', cursive; color: #ff0040;">CONQUISTAS</h2>
+        <div id="achievement-first" class="achievement"><div class="achievement-icon">🎵</div><div><h3>Primeira Nota</h3><p>Acerte sua primeira nota no jogo</p></div></div>
+        <div id="achievement-combo" class="achievement"><div class="achievement-icon">🔥</div><div><h3>Combo Master</h3><p>Faça um combo de 5 notas seguidas</p></div></div>
+        <div id="achievement-speed" class="achievement"><div class="achievement-icon">⚡</div><div><h3>Velocidade da Luz</h3><p>Complete o jogo em menos de 18 segundos</p></div></div>
+        <div id="achievement-precision" class="achievement"><div class="achievement-icon">🎯</div><div><h3>Precisão Perfeita</h3><p>Acerte 80% das notas em uma partida</p></div></div>
+        <div id="achievement-mission" class="achievement"><div class="achievement-icon">💝</div><div><h3>Missão Especial</h3><p>Desbloqueie a mensagem romântica</p></div></div>
+    </div>
+
+    <!-- Tela de Instruções (Original) -->
+    <div class="screen instructions-screen" id="instructionsScreen">
+        <button class="back-button" onclick="showScreen('mainMenu')">← Voltar</button>
+        <h2 style="text-align: center; margin-top: 60px; font-family: 'Metal Mania', cursive; color: #ff0040;">COMO JOGAR</h2>
+        <div class="instruction-item"><h3>🎯 Objetivo</h3><p>Acerte as notas coloridas quando elas passarem pela zona brilhante.</p></div>
+        <div class="instruction-item"><h3>🎮 Controles</h3><p>Use os 5 botões coloridos na parte inferior da tela.</p></div>
+        <div class="instruction-item"><h3>🏆 Vitória</h3><p>Acerte notas suficientes para desbloquear uma surpresa especial!</p></div>
+        <div class="instruction-item"><h3>💫 Dicas</h3><p>• Mantenha o ritmo<br>• Foque na zona de acerto<br>• Não desista!</p></div>
+    </div>
+
+    <!-- Tela do Jogo -->
+    <div class="screen game-screen" id="gameScreen">
+        <div class="game-header">
+            <button id="pauseButton"><i class="fas fa-pause"></i></button>
+            <div class="score-info">
+                <div>Pontos: <span id="score">0</span></div>
+                <div class="combo">Combo: <span id="combo">0</span></div>
+            </div>
+            <div>
+                <div>Acertos: <span id="hits">0</span>/<span id="totalNotes">0</span></div>
+                <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            </div>
+        </div>
+        <div class="game-area">
+            <div class="tracks">
+                <div class="track" data-track="0"></div><div class="track" data-track="1"></div><div class="track" data-track="2"></div><div class="track" data-track="3"></div><div class="track" data-track="4"></div>
+            </div>
+            <div class="hit-zone"></div>
+            <div class="character left" id="leftCharacter"></div>
+            <div class="character right" id="rightCharacter"></div>
+            <div class="speech-bubble" id="leftBubble" style="bottom: 200px; left: 80px;"></div>
+            <div class="speech-bubble" id="rightBubble" style="bottom: 200px; right: 80px;"></div>
+        </div>
+        <div class="controls">
+            <button class="control-button btn-a" data-key="0"><i class="fas fa-star"></i></button>
+            <button class="control-button btn-s" data-key="1"><i class="fas fa-star"></i></button>
+            <button class="control-button btn-d" data-key="2"><i class="fas fa-star"></i></button>
+            <button class="control-button btn-f" data-key="3"><i class="fas fa-star"></i></button>
+            <button class="control-button btn-g" data-key="4"><i class="fas fa-star"></i></button>
+        </div>
+    </div>
+
+    <!-- Tela de Vitória (Original) -->
+    <div class="screen victory-screen" id="victoryScreen">
+        <div class="victory-card">
+            <h1 class="victory-title">VOCÊ CONSEGUIU! 🎉</h1>
+            <div class="love-letter">
+                <p><strong>Querida Gleyse,</strong></p><br>
+                <p>Assim como você acabou de dominar este Guitar Hero, você conquistou meu coração com sua determinação e talento! 💖</p><br>
+                <p>Você tem a fúria da Retsuko quando precisa lutar pelo que acredita, a esperteza do Jake Peralta para resolver qualquer desafio, e a doçura de um pãozinho fresquinho que alegra qualquer dia. 🍞</p><br>
+                <p>Que tal continuarmos essa aventura juntos? Te convido para assistir um filme no cinema - prometo que será mais divertido que acertar todas as notas deste jogo! 🎬</p><br>
+                <p>E já que estamos falando de pão... no céu tem pão? Não sei, mas sei que ao seu lado, qualquer lugar vira o paraíso! ☁️</p><br>
+                <p>Com todo meu amor e admiração,<br><strong>Seu fã número 1 💝</strong></p>
+            </div>
+            <button class="menu-button" onclick="goHome()" style="margin-top: 20px;">💕 VOLTAR AO MENU</button>
+        </div>
+    </div>
+
+    <!-- Tela de Game Over (Original) -->
+    <div class="screen gameover-screen" id="gameOverScreen">
+        <div class="gameover-card">
+            <h1 class="gameover-title">GAME OVER</h1>
+            <div style="max-width: 400px; text-align: center;">
+                <p style="font-size: 1.2rem; margin: 20px 0;">Não foi dessa vez, mas não desista!</p>
+                <p style="margin: 15px 0; font-style: italic;">"Cool cool cool, everyone fails sometimes!" - Jake Peralta</p>
+                <p style="margin: 15px 0; font-style: italic;">"RAGE MODE: Tente novamente!" - Retsuko</p>
+            </div>
+            <button class="menu-button" onclick="showScreen('songSelectionScreen')">🔄 TENTAR NOVAMENTE</button>
+            <button class="menu-button" onclick="goHome()">🏠 MENU PRINCIPAL</button>
+        </div>
+    </div>
+    
+    <!-- Modal de Pausa -->
+    <div class="screen pause-modal" id="pauseModal">
+         <div class="pause-card">
+            <h2 class="victory-title">PAUSA</h2>
+            <button class="menu-button" id="resumeButton">CONTINUAR</button>
+            <button class="menu-button" onclick="goHome()">IR PARA O INÍCIO</button>
+        </div>
+    </div>
+
+    <!-- CORREÇÃO: Links de áudio atualizados para fontes mais estáveis -->
+    <div id="audio-container" style="display: none;">
+        <audio id="audio-aggretsuko" src="https://archive.org/download/metal-intro-logo-1-184412/metal-intro-logo-1-184412.mp3" preload="auto" crossorigin="anonymous"></audio>
+        <audio id="audio-kiss" src="https://archive.org/download/rock-it-21245/rock-it-21245.mp3" preload="auto" crossorigin="anonymous"></audio>
+        <audio id="audio-lonelyDay" src="https://archive.org/download/the-beat-of-nature-122841/the-beat-of-nature-122841.mp3" preload="auto" crossorigin="anonymous"></audio>
+    </div>
+
+    <script>
+        // --- ESTADO DO JOGO ---
+        let gameState = {
+            score: 0, combo: 0, hits: 0, totalNotes: 20,
+            isPlaying: false, isPaused: false, startTime: 0,
+            selectedCharacter: 'retsuko',
+            achievements: { first: false, combo: false, speed: false, precision: false, mission: false },
+            noteTimeouts: [], gameEndTimeout: null
+        };
+
+        // --- PADRÕES DE MÚSICA ---
+        const songs = {
+            aggretsuko: {
+                totalNotes: 20, duration: 20000,
+                pattern: [ {time: 1000, track: 0}, {time: 1500, track: 2}, {time: 2000, track: 1}, {time: 2500, track: 4}, {time: 3000, track: 3}, {time: 3500, track: 0}, {time: 4000, track: 2}, {time: 4500, track: 1}, {time: 5000, track: 4}, {time: 6000, track: 3}, {time: 6500, track: 0}, {time: 7000, track: 2}, {time: 8000, track: 1}, {time: 8500, track: 4}, {time: 9000, track: 3}, {time: 10000, track: 0}, {time: 11000, track: 2}, {time: 12000, track: 1}, {time: 13000, track: 4}, {time: 14000, track: 3} ]
+            },
+            kiss: {
+                totalNotes: 25, duration: 25000,
+                pattern: [ {time: 1000, track: 1}, {time: 1500, track: 3}, {time: 2000, track: 1}, {time: 2500, track: 3}, {time: 3500, track: 0}, {time: 4000, track: 2}, {time: 4500, track: 4}, {time: 5500, track: 1}, {time: 6000, track: 3}, {time: 6500, track: 1}, {time: 7000, track: 3}, {time: 8000, track: 0}, {time: 8250, track: 1}, {time: 8500, track: 2}, {time: 8750, track: 3}, {time: 9000, track: 4}, {time: 10000, track: 0}, {time: 10500, track: 0}, {time: 11000, track: 4}, {time: 11500, track: 4}, {time: 12500, track: 2}, {time: 13000, track: 2}, {time: 13500, track: 1}, {time: 14000, track: 3}, {time: 14500, track: 2} ]
+            },
+            lonelyDay: {
+                totalNotes: 18, duration: 22000,
+                pattern: [ {time: 1000, track: 2}, {time: 2000, track: 3}, {time: 3000, track: 1}, {time: 4500, track: 2}, {time: 5500, track: 3}, {time: 6500, track: 1}, {time: 8000, track: 0}, {time: 9000, track: 4}, {time: 10500, track: 2}, {time: 11500, track: 3}, {time: 12500, track: 1}, {time: 14000, track: 0}, {time: 15000, track: 4}, {time: 16000, track: 1}, {time: 16500, track: 2}, {time: 17000, track: 3}, {time: 18000, track: 0}, {time: 18500, track: 4} ]
+            }
+        };
+
+        let activeNotes = [];
+        let currentAudio = null;
+
+        // --- FUNÇÕES DE CONTROLE ---
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => screen.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startGame(songKey) {
+            resetGame();
+            const song = songs[songKey];
+            gameState.totalNotes = song.totalNotes;
+            gameState.isPlaying = true;
+            gameState.startTime = Date.now();
+            
+            const songAudio = document.getElementById(`audio-${songKey}`);
+            if (songAudio) {
+                currentAudio = songAudio;
+                currentAudio.play().catch(e => console.error("Erro ao tocar áudio:", e));
+            }
+            
+            showScreen('gameScreen');
+            updateUI();
+
+            song.pattern.forEach(note => {
+                const timeoutId = setTimeout(() => {
+                    if (gameState.isPlaying) spawnNote(note.track);
+                }, note.time);
+                gameState.noteTimeouts.push(timeoutId);
+            });
+            
+            gameState.gameEndTimeout = setTimeout(endGame, song.duration + 2000);
+        }
+
+        function resetGame() {
+            gameState.score = 0;
+            gameState.combo = 0;
+            gameState.hits = 0;
+            gameState.isPlaying = false;
+            gameState.isPaused = false;
+            
+            gameState.noteTimeouts.forEach(clearTimeout);
+            gameState.noteTimeouts = [];
+            clearTimeout(gameState.gameEndTimeout);
+            
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+                currentAudio = null;
+            }
+            
+            document.querySelectorAll('.note, .hit-effect').forEach(el => el.remove());
+            activeNotes = [];
+            
+            updateUI();
+        }
+        
+        function goHome() {
+            resetGame();
+            document.getElementById('pauseModal').classList.remove('active');
+            showScreen('mainMenu');
+        }
+
+        function togglePause() {
+            if (!gameState.isPlaying) return;
+            gameState.isPaused = !gameState.isPaused;
+            
+            if (gameState.isPaused) {
+                document.getElementById('pauseModal').classList.add('active');
+                if (currentAudio) currentAudio.pause();
+            } else {
+                document.getElementById('pauseModal').classList.remove('active');
+                if (currentAudio) currentAudio.play();
+            }
+            
+            document.querySelectorAll('.note').forEach(noteEl => {
+                noteEl.style.animationPlayState = gameState.isPaused ? 'paused' : 'running';
+            });
+        }
+
+        // --- LÓGICA DO JOGO ---
+        function spawnNote(trackIndex) {
+            const track = document.querySelector(`[data-track="${trackIndex}"]`);
+            const note = document.createElement('div');
+            note.className = `note track-${trackIndex}`;
+            const noteData = { element: note, track: trackIndex, startTime: Date.now(), hit: false };
+            track.appendChild(note);
+            activeNotes.push(noteData);
+            
+            setTimeout(() => {
+                if (note.parentNode && !noteData.hit) {
+                    note.remove();
+                    activeNotes = activeNotes.filter(n => n !== noteData);
+                    gameState.combo = 0;
+                    showCharacterReaction(false);
+                    updateUI();
+                }
+            }, 3500);
+        }
+
+        function hitNote(trackIndex) {
+            if (!gameState.isPlaying || gameState.isPaused) return;
+            const hitZoneBottom = window.innerHeight - 100;
+            const hitZoneTop = hitZoneBottom - 60;
+            const tolerance = 60;
+            let noteHit = false;
+            
+            for (let i = activeNotes.length - 1; i >= 0; i--) {
+                const noteData = activeNotes[i];
+                if (noteData.track === trackIndex && !noteData.hit) {
+                    const noteRect = noteData.element.getBoundingClientRect();
+                    const noteCenter = noteRect.top + noteRect.height / 2;
+                    if (noteCenter >= hitZoneTop - tolerance && noteCenter <= hitZoneBottom + tolerance) {
+                        noteData.hit = true;
+                        noteData.element.remove();
+                        activeNotes.splice(i, 1);
+                        gameState.hits++;
+                        gameState.combo++;
+                        gameState.score += 100 * gameState.combo;
+                        showHitEffect(trackIndex);
+                        showCharacterReaction(true);
+                        checkAchievements();
+                        noteHit = true;
+                        updateUI();
+                        break; 
+                    }
+                }
+            }
+            if (!noteHit) {
+                gameState.combo = 0;
+                showCharacterReaction(false);
+                updateUI();
+            }
+        }
+
+        function endGame() {
+            if (!gameState.isPlaying) return;
+            gameState.isPlaying = false;
+            clearTimeout(gameState.gameEndTimeout);
+            if (currentAudio) currentAudio.pause();
+            
+            const successRate = gameState.totalNotes > 0 ? gameState.hits / gameState.totalNotes : 0;
+            const gameTime = Date.now() - gameState.startTime;
+            
+            if (gameTime < 18000 && gameState.totalNotes > 0) unlockAchievement('speed');
+            if (successRate >= 0.8) unlockAchievement('precision');
+            
+            if (successRate >= 0.4) {
+                unlockAchievement('mission');
+                showScreen('victoryScreen');
+            } else {
+                showScreen('gameOverScreen');
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('combo').textContent = gameState.combo;
+            document.getElementById('hits').textContent = gameState.hits;
+            document.getElementById('totalNotes').textContent = gameState.totalNotes;
+            document.getElementById('progressFill').style.width = gameState.totalNotes > 0 ? `${(gameState.hits / gameState.totalNotes) * 100}%` : '0%';
+        }
+
+        // --- CONTROLES ---
+        document.querySelectorAll('.control-button').forEach(button => {
+            button.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                if (gameState.isPlaying && !gameState.isPaused) {
+                    const track = parseInt(button.dataset.key);
+                    hitNote(track);
+                    button.classList.add('pressed');
+                }
+            }, { passive: false });
+            button.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                button.classList.remove('pressed');
+            });
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (!gameState.isPlaying || gameState.isPaused) return;
+            const keyMap = {'a': 0, 's': 1, 'd': 2, 'f': 3, 'g': 4};
+            const track = keyMap[e.key.toLowerCase()];
+            if (track !== undefined) {
+                hitNote(track);
+                const button = document.querySelector(`.control-button[data-key="${track}"]`);
+                if(button) {
+                    button.classList.add('pressed');
+                    setTimeout(() => button.classList.remove('pressed'), 100);
+                }
+            }
+        });
+        
+        document.getElementById('pauseButton').addEventListener('click', togglePause);
+        document.getElementById('resumeButton').addEventListener('click', togglePause);
+
+        // --- FUNÇÕES ORIGINAIS ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const characterCards = document.querySelectorAll('.character-card');
+            characterCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    if (!this.classList.contains('locked')) {
+                        characterCards.forEach(c => c.classList.remove('selected'));
+                        this.classList.add('selected');
+                        gameState.selectedCharacter = this.dataset.character;
+                        updateCharacterDisplay();
+                    }
+                });
+            });
+            loadAchievements();
+            updateCharacterDisplay();
+        });
+
+        function updateCharacterDisplay() {
+            const leftCharEl = document.getElementById('leftCharacter');
+            const rightCharEl = document.getElementById('rightCharacter');
+            
+            leftCharEl.innerHTML = '';
+            rightCharEl.style.display = 'none';
+
+            const charImg = document.createElement('img');
+            
+            const charData = {
+                'retsuko': 'https://i.postimg.cc/8zk6MsWC/Subcabe-alho-2025-08-02-T153358-708.png',
+                'gleyse': 'https://i.postimg.cc/GmMsQrJx/Subcabe-alho-99.png',
+                'naninha': 'https://i.postimg.cc/jjLn39M0/Subcabe-alho-100.png',
+                'kiss': 'https://i.postimg.cc/bN9nZ1ZM/Subcabe-alho-2025-08-02-T153402-743.png'
+            };
+
+            charImg.src = charData[gameState.selectedCharacter] || charData.retsuko;
+            leftCharEl.appendChild(charImg);
+        }
+        
+        function showHitEffect(trackIndex) {
+            const effects = ['PERFECT!', 'AWESOME!', 'ROCK ON!', 'NICE!', 'COOL!'];
+            const effect = document.createElement('div');
+            effect.className = 'hit-effect';
+            effect.textContent = effects[Math.floor(Math.random() * effects.length)];
+            effect.style.left = `${(trackIndex * 20) + 10}%`;
+            effect.style.bottom = '180px';
+            document.querySelector('.game-area').appendChild(effect);
+            setTimeout(() => { effect.remove(); }, 1000);
+        }
+
+        function showCharacterReaction(success) {
+            const leftBubble = document.getElementById('leftBubble');
+            const rightBubble = document.getElementById('rightBubble');
+            const successMessages = ['Cool!', 'Nice!', 'Awesome!', 'Perfect!'];
+            const failMessages = ['Oops!', 'Try again!', 'Almost!', 'Keep going!'];
+            const message = success ? successMessages[Math.floor(Math.random() * successMessages.length)] : failMessages[Math.floor(Math.random() * failMessages.length)];
+            const bubble = Math.random() > 0.5 ? leftBubble : rightBubble;
+            bubble.textContent = message;
+            bubble.classList.add('show');
+            setTimeout(() => { bubble.classList.remove('show'); }, 1500);
+        }
+
+        function checkAchievements() {
+            if (gameState.hits === 1) unlockAchievement('first');
+            if (gameState.combo >= 5) unlockAchievement('combo');
+        }
+
+        function unlockAchievement(type) {
+            if (!gameState.achievements[type]) {
+                gameState.achievements[type] = true;
+                saveAchievements();
+                updateAchievementDisplay();
+                unlockCharacters();
+            }
+        }
+
+        function updateAchievementDisplay() {
+            Object.keys(gameState.achievements).forEach(key => {
+                const element = document.getElementById(`achievement-${key}`);
+                if (element && gameState.achievements[key]) {
+                    element.classList.add('unlocked');
+                }
+            });
+        }
+
+        function unlockCharacters() {
+            if (gameState.achievements.first) document.querySelector('[data-character="gleyse"]').classList.remove('locked');
+            if (gameState.achievements.combo) document.querySelector('[data-character="naninha"]').classList.remove('locked');
+            if (gameState.achievements.mission) document.querySelector('[data-character="kiss"]').classList.remove('locked');
+        }
+
+        function saveAchievements() {
+            localStorage.setItem('gleyseHeroAchievements', JSON.stringify(gameState.achievements));
+        }
+
+        function loadAchievements() {
+            const saved = localStorage.getItem('gleyseHeroAchievements');
+            if (saved) {
+                gameState.achievements = JSON.parse(saved);
+                updateAchievementDisplay();
+                unlockCharacters();
+            }
+        }
+
+        document.addEventListener('touchmove', function(e) { e.preventDefault(); }, { passive: false });
+        document.addEventListener('gesturestart', function(e) { e.preventDefault(); });
+
+        updateUI();
+    </script>
+</body>
+</html>
